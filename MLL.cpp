@@ -101,14 +101,14 @@ void deleteP_row(){
 */
 adrC findInColumn(matrix A, int indexC){
     adrC p = A.kolomSatuFirst;
-    while (p->ic != indexC && p != nil)
+    while (p->ic != indexC && p->right != nil)
         p = p->right;
     return p;
 } // to access column x then next to findElmChild
 
 adrR findInRow(matrix A, int indexR){
     adrR p = A.barisSatuFirst;
-    while (p->ir < indexR && p != nil)
+    while (p->ir != indexR && p->down != nil)
         p = p->down;
     return p;
 }
@@ -124,61 +124,114 @@ void printRowOne(){
 // CHILD FUNCTION
 void insertFromColumn(matrix A, adrR p, int indexC){
 // I.S. Parent is there
-    int ctr = 1;
-    adrC q = findInColumn(A,indexC);
-    while (q->down != nil && ctr != q->ir){
-        q = adrC(q->down);
-        ctr++;
-    }
-    if (p != nil && p->right == nil && q != nil){
-        if (q->ir < maxRow(A)){
-            q->down = p;
-            p->right = nil;
-            p->down = nil;
-            p->ir = q->ir++;
-            p->ic = q->ic;
-        } else {
-            std::cout << "There's no parent element for Row-" << q->ir++ << std::endl;
+    int ctr=2,ir2;
+    bool insertBetween = false;
+    if (indexC <= maxCol(A)){
+        adrC q = findInColumn(A,indexC);
+        while (q->down != nil && ctr == q->down->ir){
+            q = adrC(q->down);
+            ctr++;
+        }
+        
+        if (q->down != nil && (q->down)->ir != ctr)
+            	insertBetween = true;
+        ir2 = q->ir;
+        adrR c = findInRow(A,(ir2+=1)); // to connect added element from row
+        while (c->right != nil){
+            c = adrR(c->right);
+        }
+    
+        if (p != nil && p->right == nil && q != nil){
+            if (q->ir < maxRow(A)){
+                //if (insertBetween == true){
+                //	p->down = q->down;
+                //} else {
+                	p->down = nil;
+                //}
+                q->down = p;
+                p->right = nil;
+                int temp = ((q->ir));// using q->ir++ doesnt add p->ir, it incr the q->ir instead
+                p->ir = temp+=1;  // and it has to be +=1 , cannot temp++; idk why
+                p->ic = q->ic;
+                
+                //if (ctr == indexC)
+                c->right = adrC(p); // konek 
+                //else // WOI KALAU TENGAHNYA 0 HARUS DIAKALIN LAGI <- udah
+                    std::cout << p->ir << p->ic << std::endl;
+            } else {
+                int temp = q->ir;
+                std::cout << "There's no parent element for Row-" << (temp+=1) << std::endl;
+            }
         }
     }
 }
 
 void insertFromRow(matrix A, adrC p, int indexR){
-    int ctr = 1;
-    adrR q = findInRow(A,indexR);
-    while (q->right != nil && ctr != q->ic){
-        q = adrR(q->right);
-        ctr++;
-    }
-    if (p != nil && p->right == nil && q != nil){
-        if (q->ic < maxCol(A)){
-            q->right = p;
-            p->right = nil;
-            p->down = nil;
-            p->ir = q->ir;
-            p->ic = q->ic++;
-        } else {
-            std::cout << "There's no parent element for Column-" << q->ic++ << std::endl;
+    int ctr,ic2 = 2;
+    bool insertBetween = false;
+    //g perlu harusny karna udh di limit maxRow so cannot be at maxCol
+    // BIKIN IF DI MAIN UNTUK LIMITASI INDEXR < MAXROW
+    if (indexR <= maxRow(A)){
+        adrR q = findInRow(A,indexR); // // // // // // / // LAST PROGRESS
+        while (q->right != nil && ctr == q->right->ic){
+            q = adrR(q->right);
+            ctr++;
         }
+        if (q->right != nil && q->right->ic != ctr)
+            	insertBetween = true;
+        ic2 = q->ic;
+        adrC c = findInColumn(A,(ic2+=1)); // to connect added element from row
+        while (c->down != nil){
+            c = adrC(c->down);
+        }
+        if (p != nil && p->right == nil && q != nil){
+            if (q->ic < maxCol(A)){
+                if (insertBetween == true){
+                	p->right = q->right;
+                	std::cout << p->right->info;
+                } else {
+                	p->right = nil;
+                }
+                q->right = p;
+                p->down = nil;
+                p->ir = q->ir;
+                int temp = (q->ic);
+                p->ic = temp+=1; // yup (using q->ic++) was problematic too
+                
+                c->down = adrR(p); // konekin elemen yg atasny
+            } else { // too far
+                int temp = q->ic;
+                std::cout << "There's no parent element for Column-" << (temp+=1) << std::endl;
+            }
+        }
+    } else {
+        std::cout << "There's no parent element for Row-" << indexR << std::endl;
     }
 }
 
 //void deleteChild(); // must insert index <- use find func
 
-adrC findElmChild(matrix A, int indexC, int indexR){
+adrC findElmChild(matrix A, int indexC, int indexR, adrC &target){
     adrC kolom = findInColumn(A,indexC); // buat delet bisa tu
     adrR baris = findInRow   (A,indexR);
-    adrC target = adrC(baris);
-    for (int i=1; i<=(kolom->ir); i++)
+    target = adrC(baris);
+    for (int i=1; i<indexC && target!=nil; i++)
         target = target->right;
-    return target;
 } // use findCol and findRow corresponding to index
+
+adrR findElmChild(matrix A, int indexC, int indexR, adrR &target){
+    adrC kolom = findInColumn(A,indexC); // buat delet bisa tu
+    adrR baris = findInRow   (A,indexR);
+    target = baris;
+    for (int i=1; i<indexC && target!=nil; i++)
+        target = adrR(target->right);
+}
 
 //void printColumnX();
 //void printRowX();
 
 // ELSE
-int maxRow(matrix A){ // i think we dont need ts
+int maxRow(matrix A){ // count max row index from row parrent
     int ctr = 0;
     if (!isEmptyCol(A) && !isEmptyRow(A)){
         adrR p = A.barisSatuFirst;
@@ -222,9 +275,13 @@ void printMatrix(matrix A){
     for (int i=1;i<=r_max && cp!=nil;i++){
         std::cout << "|";
         read = cp;
-        for (int j=1;j<=c_max && read!=nil;j++){
-            std::cout << read->info << "|"; 
-            read = read->right;
+        for (int j=1;j<=c_max;j++){
+            if (read==nil || read->ic!=j){
+                std::cout << "0|";
+            } else {
+                std::cout << read->info << "|"; 
+                read = read->right;
+            }
         }
         std::cout << std::endl;
         cp = adrC(cp->down);
