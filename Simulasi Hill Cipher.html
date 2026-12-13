@@ -1,0 +1,210 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Simulasi Hill Cipher</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+<style>
+/* layout: judul, kontrol, penjelasan langkah, lalu panggung MLL dan panel hitung matriks */
+:root{--bg:#eef2f6;--panel:#fff;--fg:#14202e;--mut:#5a6b7d;--line:#c5d0dc;--par:#d6e6fb;--chi:#ffedb8;--acc:#0b7a68;--del:#c0362c;--on:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1520;--panel:#172231;--fg:#e6edf5;--mut:#93a5b9;--line:#33445a;--par:#1f3d63;--chi:#574510;--acc:#3fd0b6;--del:#ff7b70;--on:#06231d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1520;--panel:#172231;--fg:#e6edf5;--mut:#93a5b9;--line:#33445a;--par:#1f3d63;--chi:#574510;--acc:#3fd0b6;--del:#ff7b70;--on:#06231d;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 Inter,system-ui,sans-serif;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px}
+main{max-width:860px;margin:auto;display:flex;flex-direction:column;gap:14px}
+h1{font:700 26px/1.2 'Space Grotesk',sans-serif;margin:0}
+.sub{margin:0;color:var(--mut)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:600 14px Inter,sans-serif;padding:8px 14px;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:6px;cursor:pointer}
+#play{background:var(--acc);color:var(--on);border-color:var(--acc);min-width:84px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input[type=range]{flex:1;min-width:140px;accent-color:var(--acc)}
+#num{color:var(--mut);font-variant-numeric:tabular-nums}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;min-width:0}
+#info{min-height:96px}
+#op{font:600 14px 'IBM Plex Mono',monospace;color:var(--acc)}
+h2{font:700 18px 'Space Grotesk',sans-serif;margin:2px 0}
+#desc{margin:0}
+.scroll{overflow-x:auto}
+#stage{position:relative;height:340px;min-width:560px}
+.lab{position:absolute;font:600 13px 'IBM Plex Mono',monospace;color:var(--mut)}
+.n{position:absolute;left:0;top:0;width:130px;height:62px;box-sizing:border-box;border:2px solid var(--line);border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:13px/1.35 'IBM Plex Mono',monospace;transition:transform .7s,opacity .6s,border-color .3s,box-shadow .3s}
+.p{background:var(--par)}.c{background:var(--chi)}
+.n.hi{border-color:var(--acc);box-shadow:0 0 0 4px var(--acc)}
+.n.rm{border-color:var(--del);box-shadow:0 0 0 4px var(--del)}
+.n i{position:absolute;display:none;background:var(--fg)}
+.n i::after{content:"";position:absolute;border:5px solid transparent}
+.n .r{left:100%;top:29px;width:28px;height:2px}
+.n .r::after{right:-4px;top:-4px;border-left-color:var(--fg)}
+.n .d{left:50%;top:100%;width:2px;height:22px}
+.n .d::after{bottom:-4px;left:-4px;border-top-color:var(--fg)}
+.n.hr .r,.n.hd .d{display:block}
+#calc{min-height:178px;font-family:'IBM Plex Mono',monospace;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:10px}
+.m{display:inline-grid;gap:2px 12px;padding:4px 10px;border:2px solid var(--fg);border-top:0;border-bottom:0;border-radius:8px;text-align:right;font-variant-numeric:tabular-nums}
+.step{animation:in .5s both;animation-delay:calc(var(--k)*.55s)}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.res{color:var(--acc);font-weight:600}.bad{color:var(--del);font-weight:600}
+small{color:var(--mut)}
+@media (prefers-reduced-motion:reduce){.n{transition:none}.step{animation:none}}
+.tabs button[aria-pressed=true],#mplay{background:var(--acc);color:var(--on);border-color:var(--acc)}
+#mplay{min-width:84px}
+#va,#vm{display:flex;flex-direction:column;gap:14px;min-width:0}
+select{font:600 14px 'IBM Plex Mono',monospace;padding:7px;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:6px}
+#msvg{display:block;width:100%;min-width:460px;max-width:560px;margin:auto;font:13px 'IBM Plex Mono',monospace}
+#msvg text{fill:var(--fg);text-anchor:middle;dominant-baseline:central}
+#msvg .mut{fill:var(--mut);font-size:12px}
+#msvg rect{stroke:var(--line);stroke-width:2}
+#msvg .h rect{fill:var(--par)}#msvg .e rect{fill:var(--chi)}
+#msvg .ghost rect{fill:none;stroke:var(--mut);stroke-dasharray:5 4}
+#msvg .hi rect{stroke:var(--acc);stroke-width:5}#msvg .rm rect{stroke:var(--del);stroke-width:5}
+#msvg path.a{stroke:var(--fg);stroke-width:1.6;fill:none;marker-end:url(#ah)}
+#msvg .new{animation:in .6s both}
+#mcalc{min-height:110px;font-family:'IBM Plex Mono',monospace;font-size:14px;overflow-wrap:anywhere}
+</style>
+<main>
+<div><h1>Simulasi Hill Cipher</h1><p class="sub">Gambaran alur program: Multi Linked List List to List. Data contoh fiktif, bukan keluaran program C++.</p></div>
+<div class="bar tabs"><button id="ta" aria-pressed="true">Alur program</button><button id="tm" aria-pressed="false">Matriks</button></div>
+<div id="va">
+<div class="bar"><button id="prev">Sebelumnya</button><button id="play">Putar</button><button id="next">Berikutnya</button><button id="reroll">Acak kunci lain</button><input id="seek" type="range" min="0" value="0" aria-label="Pilih langkah"><span id="num"></span></div>
+<section class="box" id="info" aria-live="polite"><div id="op"></div><h2 id="title"></h2><p id="desc"></p></section>
+<section class="box scroll"><div id="stage"><span class="lab" style="left:4px;top:0">L.first</span><span class="lab" id="empty" style="left:4px;top:30px">NULL</span></div></section>
+<section class="box" id="calc"></section>
+<small>Biru: parent (pengguna). Kuning: child (riwayat pesan). Bingkai hijau: sedang diakses. Bingkai merah: akan dihapus.</small>
+</div>
+<div id="vm" hidden>
+<div class="bar"><label for="mkey">Kunci</label><select id="mkey"><option>DACF</option><option>DDCF</option><option>CEBC</option></select><button id="mprev">Sebelumnya</button><button id="mplay">Putar</button><button id="mnext">Berikutnya</button><input id="mseek" type="range" min="0" value="0" aria-label="Pilih langkah matriks"><span id="mnum" class="sub"></span></div>
+<section class="box" aria-live="polite" style="min-height:96px"><div id="mop" style="font:600 14px 'IBM Plex Mono',monospace;color:var(--acc)"></div><h2 id="mtitle"></h2><p id="mdesc" style="margin:0"></p></section>
+<section class="box scroll"><svg id="msvg" viewBox="0 0 480 330" role="img" aria-label="Matriks sebagai linked list"></svg></section>
+<section class="box" id="mcalc"></section>
+<small>Biru: head baris dan kolom. Kuning: elemen. Panah ke kanan: right. Panah ke bawah: down. Di antara head: next. DACF punya elemen 0, DDCF kunci pada tab alur, CEBC tidak valid. Indeks mulai dari 0.</small>
+</div>
+</main>
+<script>
+const KEY=[[3,3],[2,5]], INV=[[15,17],[20,9]];
+const code=ch=>ch.charCodeAt(0)-65, chr=v=>String.fromCharCode(65+v);
+function hill(K,t){const out=[],blocks=[];for(let i=0;i<t.length;i+=2){const v=[code(t[i]),code(t[i+1])];const raw=K.map(r=>r[0]*v[0]+r[1]*v[1]);const m=raw.map(x=>x%26);out.push(m.map(chr).join(''));blocks.push({in:t.slice(i,i+2),v,raw,m,out:m.map(chr).join('')});}return{text:out.join(''),blocks};}
+const mat=(rows)=>`<span class="m" style="grid-template-columns:repeat(${rows[0].length},auto)">${rows.flat().map(x=>`<span>${x}</span>`).join('')}</span>`;
+function show(K,name,input,result,note){const h=hill(K,input);return `<div class="step" style="--k:0">${note}</div>`+h.blocks.map((b,i)=>`<div class="row step" style="--k:${i+1}"><b>${b.in}</b>${mat(K)} × ${mat(b.v.map(x=>[x]))} = ${mat(b.raw.map(x=>[x]))} mod 26 = ${mat(b.m.map(x=>[x]))} → <span class="res">${b.out}</span></div>`).join('')+`<div class="step res row" style="--k:${h.blocks.length+1}">${result}: ${h.text}</div>`;}
+const U=(id,name)=>({id,name,c:[]});
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+function check(M){const det=M[0][0]*M[1][1]-M[0][1]*M[1][0],d=((det%26)+26)%26,g=gcd(d,26);return{det,d,g,ok:g===1};}
+const keyText=M=>M.flat().map(chr).join('');
+let AUTO;
+function newKey(){const tries=[];let M;do{M=[0,1].map(()=>[0,1].map(()=>Math.floor(Math.random()*26)));tries.push(M);}while(!check(M).ok);AUTO={M,tries};}
+newKey();
+function verdict(M,k,label){const c=check(M);return `<div class="row step" style="--k:${k}"><b>${label}</b>${mat(M)} <span>det = ${c.det}, mod 26 = ${c.d}, gcd(${c.d}, 26) = ${c.g}</span> <span class="${c.ok?'res':'bad'}">${c.ok?'valid':'ditolak'}</span></div>`;}
+const menu=(p,extra)=>`<div class="step" style="--k:0">1. Input manual<br>2. Auto generate<br><b>Pilih: ${p}</b><br>${extra}</div>`;
+function attempts(){const t=AUTO.tries,show3=t.slice(-3),skip=t.length-show3.length;return `<div class="step" style="--k:0">Isi matriks dengan rand() % 26, ulangi sampai valid. Percobaan: ${t.length}${skip?` (3 terakhir ditampilkan)`:''}</div>`+show3.map((M,i)=>verdict(M,i+1,'#'+(skip+i+1))).join('');}
+const toText=()=>`<div class="row step" style="--k:0">${mat(AUTO.M)} → angka ${AUTO.M.flat().join(', ')}</div><div class="row res step" style="--k:1">Huruf (A=0 … Z=25): ${keyText(AUTO.M)}</div>`;
+const c1=()=>({id:1,to:'Budi',key:'DDCF',ct:hill(KEY,'HELP').text}), c2=()=>({id:2,to:'Citra',key:keyText(AUTO.M),ct:hill(AUTO.M,'BELAJARX').text});
+const S=[
+['createList(L)','List masih kosong','L.first bernilai NULL.',s=>{}],
+['createParent + insertParent','Tambah pengguna 101','Andi menjadi elemen pertama.',s=>{s.l.push(U(101,'Andi'));s.hi=['p101']}],
+['insertParent','Tambah pengguna 102','Budi disisipkan di akhir list.',s=>{s.l.push(U(102,'Budi'));s.hi=['p102']}],
+['insertParent','Tambah pengguna 103','Citra disisipkan di akhir list.',s=>{s.l.push(U(103,'Citra'));s.hi=['p103']}],
+['findParent(L, 101)','Cari pemilik pesan','Pengguna 101 ditemukan.',s=>{s.hi=['p101']}],
+['pilihKunci(K, key)','Input manual: kunci ditolak','Pengguna memasukkan CEBC. Determinannya 0, sehingga tidak punya invers dan harus diulang.',s=>{s.hi=['p101'];s.calc=menu('1','Kunci: CEBC')+verdict([[2,4],[1,2]],1,'CEBC')}],
+['buildKeyMatrix + isValidHillKey','Input manual: kunci valid','Pengguna memasukkan DDCF. Kunci ini bisa dipakai.',s=>{s.hi=['p101'];s.calc=menu('1','Kunci: DDCF')+verdict(KEY,1,'DDCF')}],
+['encryptHill("HELP", K)','Enkripsi pesan HELP','Huruf menjadi angka (A=0 … Z=25), lalu tiap blok dikalikan matriks kunci DDCF.',s=>{s.hi=['p101'];s.calc=show(KEY,'K','HELP','Cipherteks','Kunci manual DDCF')}],
+['createChild + insertChild','Simpan riwayat pesan 1','Kunci dan cipherteks disimpan sebagai child milik Andi.',s=>{s.l[0].c.push(c1());s.hi=['c1']}],
+['pilihKunci(K, key)','Pesan 2: pilih auto generate','Kali ini pengguna tidak mengetik kunci. Ordo yang dipilih 2.',s=>{s.hi=['p101'];s.calc=menu('2','Ordo (2/3): 2')}],
+['generateHillKey(K, 2)','Acak sampai kunci valid','Kunci yang tidak lolos dihapus, lalu diacak ulang. Hasilnya bisa berbeda tiap kali.',s=>{s.hi=['p101'];s.calc=attempts()}],
+['matrixToKeyString(K)','Matriks menjadi teks kunci','Teks ini disimpan di Cipher.key agar pesan bisa didekripsi.',s=>{s.hi=['p101'];s.calc=toText()}],
+['encryptHill("BELAJAR", K)','Enkripsi dengan padding','BELAJAR berjumlah 7 huruf, jadi ditambah X. originalLength tetap 7.',s=>{s.hi=['p101'];s.calc=show(AUTO.M,'K','BELAJARX','Cipherteks',`Kunci otomatis ${keyText(AUTO.M)}; BELAJAR menjadi BELAJARX`)}],
+['createChild + insertChild','Simpan riwayat pesan 2','Child baru disambung setelah pesan 1.',s=>{s.l[0].c.push(c2());s.hi=['c2']}],
+['findParent(L, 101)','Penelusuran: mulai dari parent','Cari pengguna 101 lebih dulu.',s=>{s.hi=['p101']}],
+['findChild(P, 1)','Pesan 1 ditemukan','Penelusuran berlanjut di list child milik Andi.',s=>{s.hi=['p101','c1']}],
+['decryptHill("HIAT", K)','Dekripsi pesan 1','Cipherteks dikalikan invers kunci. Hasilnya kembali menjadi HELP.',s=>{s.hi=['c1'];s.calc=show(INV,'K⁻¹','HIAT','Pesan asli','Invers kunci: [[15, 17], [20, 9]]')}],
+['deleteChild(P, 1)','Tandai pesan 1','Elemen ini akan dilepas dari list.',s=>{s.rm=['c1']}],
+['deleteChild(P, 1)','Pesan 1 terhapus','child.first sekarang menunjuk pesan 2.',s=>{s.l[0].c.shift();s.hi=['c2']}],
+['deleteParent(L, 101)','Hapus pengguna 101','Semua child milik Andi didealokasi lebih dulu, lalu parent-nya.',s=>{s.rm=['p101','c2']}],
+['deleteParent(L, 101)','Pengguna 101 terhapus','L.first sekarang menunjuk Budi.',s=>{s.l.shift();s.hi=['p102']}],
+['findParent(L, 999)','Data tidak ditemukan','Penelusuran sampai NULL. Program menampilkan pesan "Pengguna tidak ditemukan".',s=>{}],
+['printAll(L)','Tampilkan semua data','Budi dan Citra tampil dengan keterangan belum ada riwayat pesan.',s=>{s.hi=['p102','p103']}]];
+function state(i){const s={l:[],calc:''};for(let k=0;k<=i;k++){s.hi=[];s.rm=[];S[k][3](s);if(k<i)s.calc='';}return s;}
+const $=id=>document.getElementById(id), stage=$('stage'), els={};
+function render(i){const s=state(i),seen=new Set();
+ const put=(key,cls,html,x,y,hr,hd)=>{seen.add(key);let e=els[key];if(!e){e=els[key]=document.createElement('div');e.style.opacity=0;e.style.transform=`translate(${x+30}px,${y}px)`;stage.appendChild(e);e.offsetWidth;}
+  e.className=`n ${cls}${s.hi.includes(key)?' hi':''}${s.rm.includes(key)?' rm':''}${hr?' hr':''}${hd?' hd':''}`;e.innerHTML=html+'<i class="r"></i><i class="d"></i>';e.style.opacity=1;e.style.transform=`translate(${x}px,${y}px)`;};
+ s.l.forEach((u,r)=>{const y=28+r*88;put('p'+u.id,'p',`<b>${u.id} ${u.name}</b><span>${u.c.length?'child →':'child: NULL'}</span>`,4,y,u.c.length>0,r<s.l.length-1);
+  u.c.forEach((c,j)=>put('c'+c.id,'c',`<b>#${c.id} ke ${c.to}</b><span>kunci ${c.key}</span><span>${c.ct}</span>`,166+j*160,y,j<u.c.length-1,false));});
+ for(const k in els)if(!seen.has(k)){const e=els[k];delete els[k];e.style.opacity=0;setTimeout(()=>e.remove(),600);}
+ $('empty').hidden=s.l.length>0;
+ $('op').textContent=S[i][0];$('title').textContent=S[i][1];$('desc').textContent=S[i][2];
+ $('calc').innerHTML=s.calc||'<small>Perhitungan matriks muncul pada langkah enkripsi dan dekripsi.</small>';
+ $('num').textContent=`${i+1} / ${S.length}`;$('seek').value=i;}
+let cur=0,timer=null;$('seek').max=S.length-1;
+function stop(){clearTimeout(timer);timer=null;$('play').textContent='Putar';}
+function go(i){cur=Math.max(0,Math.min(S.length-1,i));render(cur);}
+function tick(){timer=setTimeout(()=>{if(cur>=S.length-1)return stop();go(cur+1);tick();},state(cur).calc?6500:2800);}
+$('play').onclick=()=>{if(timer)return stop();if(cur>=S.length-1)go(0);$('play').textContent='Jeda';tick();};
+$('prev').onclick=()=>{stop();go(cur-1)};$('next').onclick=()=>{stop();go(cur+1)};$('reroll').onclick=()=>{stop();newKey();const first=S.findIndex(x=>x[0].startsWith('generateHillKey'));const used=cur>=first&&cur<=first+3;go(used?cur:first)};
+$('seek').oninput=e=>{stop();go(+e.target.value)};
+go(0);
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('play').click();
+</script>
+<script>
+(()=>{const q=id=>document.getElementById(id);
+const md=a=>((a%26)+26)%26, g=(a,b)=>b?g(b,a%b):a;
+let steps=[],i=0,t=null,prevKeys=new Set();
+const grid=M=>mat(M);
+function build(key){const K=[0,1].map(r=>[0,1].map(c=>code(key[r*2+c])));const S=[];
+ const add=(op,title,desc,calc,o={})=>S.push({op,title,desc,calc,M:K,els:[],heads:true,hi:[],rm:[],ghost:[],...o});
+ const els=[];
+ add('createMatrix(M, 2, 2)','Buat head baris dan kolom','Belum ada elemen, jadi setiap head.first bernilai NULL.',`Kunci ${key} → ${grid(K)}`);
+ const zeros=[];
+ K.forEach((row,r)=>row.forEach((v,c)=>{const id=`${r},${c}`;if(v){els.push(id);add(`insertElement(M, ${r}, ${c}, ${v})`,'Sisipkan elemen',`Elemen disambung ke list baris ${r} dan list kolom ${c}.`,`Huruf ${key[r*2+c]} = ${v}`,{els:[...els],hi:[id,'r'+r,'c'+c]});}
+  else{zeros.push(id);add(`insertElement(M, ${r}, ${c}, 0)`,'Nilai 0 tidak disimpan','Tidak ada elemen baru. Kotak putus-putus hanya menandai posisinya.',`Huruf ${key[r*2+c]} = 0`,{els:[...els],ghost:[...zeros],hi:['r'+r,'c'+c]});}}));
+ const base={els,ghost:zeros};
+ const [zr,zc]=(zeros[0]||'0,1').split(',').map(Number), val=K[zr][zc];
+ const path=['r'+zr,...els.filter(x=>x.startsWith(zr+',')&&+x.split(',')[1]<=zc)];
+ add(`getElement(M, ${zr}, ${zc})`,'Cari nilai elemen',`Mulai dari head baris ${zr}, ikuti pointer right. `+(val?'Elemen ditemukan.':'Elemen tidak ada, jadi hasilnya 0.'),`<span class="res">Hasil: ${val}</span>`,{...base,hi:path});
+ add('printMatrix(M)','Tampilkan matriks','Setiap posisi dibaca dengan getElement.',grid(K),{...base,hi:els});
+ const [[a,b],[c,d]]=K, det=a*d-b*c, dm=md(det);
+ add('determinant(M)','Hitung determinan','Untuk ordo 2: det = ad − bc.',`(${a} × ${d}) − (${b} × ${c}) = <span class="res">${det}</span>`,{...base,hi:els});
+ add('mod(det, 26)','Ubah ke rentang 0–25','Di C++, hasil % bisa negatif, sehingga perlu ((a % m) + m) % m.',`mod(${det}, 26) = <span class="res">${dm}</span>`,base);
+ let inv=-1;const tr=[];for(let x=1;x<26;x++){tr.push(x);if(dm*x%26===1){inv=x;break;}}
+ add(`modInverse(${dm}, 26)`,inv<0?'Invers tidak ada':'Cari invers modulo',`Coba x = 1 sampai 25 hingga (${dm} × x) mod 26 = 1.`,tr.slice(-8).map((x,k)=>`<div class="step" style="--k:${k*.5}">x = ${x}: ${dm*x%26}${x===inv?' <span class="res">cocok</span>':''}</div>`).join('')+(inv<0?`<div class="bad">Semua x gagal (8 terakhir ditampilkan). Hasil: -1</div>`:`<div class="res">Hasil: ${inv}</div>`),base);
+ add('isValidHillKey(M)',inv<0?'Kunci ditolak':'Kunci valid','Kunci valid jika gcd(det mod 26, 26) = 1.',`gcd(${dm}, 26) = ${g(dm,26)} → <span class="${inv<0?'bad':'res'}">${inv<0?'tidak valid':'valid'}</span>`,base);
+ let M=K,fin=els,fg=zeros;
+ if(inv>0){const adj=[[d,-b||0],[-c||0,a]], R=adj.map(r=>r.map(v=>md(v*inv)));
+  add('inverseMatrix(M, inverse, 26)','Susun matriks adjoin','Tukar a dan d, lalu beri tanda negatif pada b dan c.',`${grid(K)} → adj = ${grid(adj)}`,base);
+  const re=[],rz=[];R.forEach((row,r)=>row.forEach((v,c)=>(v?re:rz).push(`${r},${c}`)));
+  M=R;fin=re;fg=rz;
+  add('inverseMatrix(M, inverse, 26)','Matriks invers terbentuk','Setiap elemen adjoin dikali invers determinan, lalu mod 26. Gambar sekarang menampilkan matriks inverse.',`${inv} × ${grid(adj)} mod 26 = ${grid(R)}`,{M:R,els:re,ghost:rz,hi:re});
+  const P=K.map(r=>[0,1].map(j=>md(r[0]*R[0][j]+r[1]*R[1][j])));
+  add('pemeriksaan hasil','K × K⁻¹ = matriks identitas','Hasil identitas menunjukkan inversnya benar.',`${grid(K)} × ${grid(R)} mod 26 = <span class="res">${grid(P)}</span>`,{M:R,els:re,ghost:rz});}
+ const nm=inv>0?'inverse':'M';
+ add(`deleteMatrix(${nm})`,'Hapus semua elemen dulu','Setiap elemen didealokasi satu kali, misalnya dengan menelusuri list per baris.','',{M,els:fin,rm:fin});
+ add(`deleteMatrix(${nm})`,'Hapus head','Setelah elemen, head baris dan kolom didealokasi.','',{M,rm:['r0','r1','c0','c1']});
+ add(`deleteMatrix(${nm})`,'Matriks kosong','rowHead dan colHead bernilai NULL.'+(inv>0?' Matriks M juga perlu dihapus dengan cara yang sama.':''),'',{M,heads:false});
+ return S;}
+const X=[230,370],Y=[145,255];
+function draw(s){const keys=new Set();let h='<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--fg)"/></marker></defs>';
+ const nw=k=>{keys.add(k);return prevKeys.has(k)?'':' new'};
+ const node=(id,cls,x,y,w,l1,l2)=>{const st=s.hi.includes(id)?' hi':s.rm.includes(id)?' rm':'';h+=`<g class="${cls}${st}${nw(cls+id)}"><rect x="${x-w/2}" y="${y-23}" width="${w}" height="46" rx="6"/><text x="${cls==='ghost'?x-16:x}" y="${y-(l2?8:0)}">${l1}</text>${l2?`<text class="mut" x="${x}" y="${y+10}">${l2}</text>`:''}</g>`;};
+ const arrow=(k,x1,y1,x2,y2)=>{h+=`<path class="a${nw(k+[x1,y1,x2,y2])}" d="M${x1} ${y1}L${x2} ${y2}"/>`;};
+ h+='<text x="70" y="22">M</text>';
+ if(!s.heads){h+='<text x="70" y="145">rowHead: NULL</text><text x="285" y="50">colHead: NULL</text>';}
+ else{h+='<text class="mut" x="70" y="95">rowHead</text><text class="mut" x="135" y="50">colHead</text>';
+  arrow('s',70,106,70,121);arrow('s',166,50,190,50);
+  s.ghost.forEach(id=>{const[r,c]=id.split(',').map(Number);node('g'+id,'ghost',X[c],Y[r],72,'0','');});
+  [0,1].forEach(n=>{node('r'+n,'h',70,Y[n],76,'baris '+n,'');node('c'+n,'h',X[n],50,76,'kolom '+n,'');
+   const row=s.els.map(e=>e.split(',').map(Number)).filter(e=>e[0]===n),col=s.els.map(e=>e.split(',').map(Number)).filter(e=>e[1]===n);
+   let px=108;row.forEach(([,c])=>{arrow('r',px,Y[n],X[c]-39,Y[n]);px=X[c]+36;});
+   let py=73;col.forEach(([r])=>{arrow('d',X[n],py,X[n],Y[r]-26);py=Y[r]+23;});});
+  arrow('n',70,Y[0]+23,70,Y[1]-26);arrow('n',X[0]+38,50,X[1]-41,50);
+  s.els.forEach(id=>{const[r,c]=id.split(',').map(Number);node(id,'e',X[c],Y[r],72,s.M[r][c],`(${r},${c})`);});}
+ q('msvg').innerHTML=h;prevKeys=keys;}
+function go(n){i=Math.max(0,Math.min(steps.length-1,n));const s=steps[i];draw(s);q('mop').textContent=s.op;q('mtitle').textContent=s.title;q('mdesc').textContent=s.desc;q('mcalc').innerHTML=s.calc||'<small>Tidak ada perhitungan pada langkah ini.</small>';q('mnum').textContent=`${i+1} / ${steps.length}`;q('mseek').value=i;}
+function halt(){clearTimeout(t);t=null;q('mplay').textContent='Putar';}
+function tick(){t=setTimeout(()=>{if(i>=steps.length-1)return halt();go(i+1);tick();},steps[i].op.startsWith('modInverse')?6000:3200);}
+function play(){if(t)return halt();if(i>=steps.length-1)go(0);q('mplay').textContent='Jeda';tick();}
+function load(){halt();steps=build(q('mkey').value);q('mseek').max=steps.length-1;prevKeys=new Set();go(0);}
+q('mkey').onchange=load;q('mplay').onclick=play;q('mprev').onclick=()=>{halt();go(i-1)};q('mnext').onclick=()=>{halt();go(i+1)};q('mseek').oninput=e=>{halt();go(+e.target.value)};
+function tab(m){q('va').hidden=m;q('vm').hidden=!m;q('ta').setAttribute('aria-pressed',!m);q('tm').setAttribute('aria-pressed',m);halt();stop();}
+q('ta').onclick=()=>{tab(false);history.replaceState(null,'','#alur')};
+q('tm').onclick=()=>{tab(true);history.replaceState(null,'','#matriks');go(0);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)play();};
+load();if(location.hash==='#matriks')q('tm').click();
+})();
+</script>
+
+</body></html>
